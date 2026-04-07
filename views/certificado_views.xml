@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_firma_certificado_tree" model="ir.ui.view">
+        <field name="name">firma.certificado.tree</field>
+        <field name="model">firma.certificado</field>
+        <field name="arch" type="xml">
+            <tree decoration-info="tipo == 'empresa'" decoration-muted="not archivo">
+                <field name="archivo" invisible="1"/>
+                <field name="name"/>
+                <field name="tipo" widget="badge"/>
+                <field name="fecha_caducidad"/>
+                <field name="nombre_archivo" string="Archivo"/>
+                <field name="password_maestra" password="True" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_firma_certificado_form" model="ir.ui.view">
+        <field name="name">firma.certificado.form</field>
+        <field name="model">firma.certificado</field>
+        <field name="arch" type="xml">
+            <form string="Certificado Digital">
+                <sheet>
+                    <group>
+                        <field name="name" placeholder="Alias del certificado"/>
+                        <field name="tipo" widget="radio" options="{'horizontal': true}"/>
+                        <field name="archivo" filename="nombre_archivo" widget="binary" options="{'accepted_file_extensions': '.p12,.pfx'}"/>
+                        <label for="password_maestra" string="Contraseña"/>
+                        <div class="o_row">
+                            <field name="password_maestra" password="True"/>
+                            <button name="action_validate_password"
+                                    type="object"
+                                    string="Validar"
+                                    class="oe_highlight"
+                                    invisible="not archivo"/>
+                        </div>
+                        <field name="fecha_caducidad" readonly="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_firma_certificado_search" model="ir.ui.view">
+        <field name="name">firma.certificado.search</field>
+        <field name="model">firma.certificado</field>
+        <field name="arch" type="xml">
+            <search string="Buscar Certificados">
+                <field name="name"/>
+                <field name="nombre_archivo"/>
+                <field name="tipo"/>
+                <field name="fecha_caducidad"/>
+                <filter name="filter_empresa" string="Empresa" domain="[('tipo', '=', 'empresa')]"/>
+                <filter name="filter_personal" string="Personal" domain="[('tipo', '=', 'personal')]"/>
+                <filter name="filter_sin_archivo" string="Sin Archivo" domain="[('archivo', '=', False)]"/>
+                <filter name="filter_caducados" string="Caducados" domain="[('fecha_caducidad', '&lt;', context_today())]"/>
+                <group expand="0" string="Agrupar Por">
+                    <filter name="group_tipo" string="Tipo" context="{'group_by': 'tipo'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_firma_certificado_password_wizard_form" model="ir.ui.view">
+        <field name="name">firma.certificado.password.wizard.form</field>
+        <field name="model">firma.certificado.password.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Validar contraseña del certificado">
+                <group>
+                    <field name="certificado_id" readonly="1"/>
+                    <field name="contrasena" password="True" placeholder="Introduce la contraseña del .p12/.pfx"/>
+                </group>
+                <footer>
+                    <button name="action_confirmar" type="object" string="Validar" class="btn-primary"/>
+                    <button string="Cancelar" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_firma_certificado" model="ir.actions.act_window">
+        <field name="name">Almacen de Certificados</field>
+        <field name="res_model">firma.certificado</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_firma_certificado_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Crea tu primer certificado digital</p>
+            <p>Gestiona certificados de empresa o personales para la firma electronica en reportes.</p>
+        </field>
+    </record>
+
+    <record id="view_firma_usuario_certificado_tree" model="ir.ui.view">
+        <field name="name">firma.usuario.certificado.tree</field>
+        <field name="model">firma.usuario.certificado</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom" decoration-info="certificado_id">
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="certificado_id"/>
+                <field name="pin_asignado" password="True"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_firma_usuario_certificado_form" model="ir.ui.view">
+        <field name="name">firma.usuario.certificado.form</field>
+        <field name="model">firma.usuario.certificado</field>
+        <field name="arch" type="xml">
+            <form string="Asignacion de Certificado">
+                <sheet>
+                    <group>
+                        <group string="Responsable">
+                            <field name="user_id" widget="many2one_avatar_user" options="{'no_create': false}"/>
+                        </group>
+                        <group string="Acceso de Firma">
+                            <field name="certificado_id"/>
+                            <field name="pin_asignado" password="True" placeholder="PIN de seguridad para este usuario"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_firma_usuario_certificado_search" model="ir.ui.view">
+        <field name="name">firma.usuario.certificado.search</field>
+        <field name="model">firma.usuario.certificado</field>
+        <field name="arch" type="xml">
+            <search string="Buscar Asignaciones">
+                <field name="user_id"/>
+                <field name="certificado_id"/>
+                <filter name="filter_con_pin" string="Con PIN" domain="[('pin_asignado', '!=', False)]"/>
+                <filter name="filter_sin_pin" string="Sin PIN" domain="[('pin_asignado', '=', False)]"/>
+                <group expand="0" string="Agrupar Por">
+                    <filter name="group_user" string="Usuario" context="{'group_by': 'user_id'}"/>
+                    <filter name="group_cert" string="Certificado" context="{'group_by': 'certificado_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_firma_usuario_certificado" model="ir.actions.act_window">
+        <field name="name">Asignacion de Certificados</field>
+        <field name="res_model">firma.usuario.certificado</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_firma_usuario_certificado_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Asigna certificados a usuarios</p>
+            <p>Define que certificado puede usar cada usuario y el PIN asociado para autorizar la firma.</p>
+        </field>
+    </record>
+
+    <record id="view_users_form_inherit_firma" model="ir.ui.view">
+        <field name="name">res.users.form.inherit.firma</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Firma Electronica" name="firma_electronica">
+                    <group>
+                        <group string="Accesos de Firma por Usuario">
+                            <div class="text-muted">Mantiene certificados y PIN para autorizar firma de reportes.</div>
+                            <field name="firma_certificado_ids" nolabel="1" context="{'default_user_id': active_id}">
+                                <tree editable="bottom">
+                                    <field name="certificado_id"/>
+                                    <field name="pin_asignado" password="True"/>
+                                </tree>
+                            </field>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <menuitem id="menu_firma_electronica_root"
+              name="Certificados"
+              web_icon="base,static/description/icon.png"
+              sequence="10"/>
+
+    <menuitem id="menu_firma_gestion"
+              name="Gestion de Firmas"
+              parent="menu_firma_electronica_root"
+              sequence="10"/>
+
+    <menuitem id="menu_firma_certificados"
+              name="Almacen de Certificados"
+              parent="menu_firma_gestion"
+              action="action_firma_certificado"
+              sequence="10"/>
+
+    <menuitem id="menu_firma_asignaciones"
+              name="Asignar a Usuarios"
+              parent="menu_firma_gestion"
+              action="action_firma_usuario_certificado"
+              sequence="20"/>
+
+</odoo>
