@@ -1,4 +1,5 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_firma_certificado,firma.certificado,model_firma_certificado,base.group_user,1,1,1,1
-access_firma_usuario_certificado,firma.usuario.certificado,model_firma_usuario_certificado,base.group_user,1,1,1,1
-access_firma_certificado_password_wizard,firma.certificado.password.wizard,model_firma_certificado_password_wizard,base.group_user,1,1,1,1
+access_digital_certificate,digital.certificate,model_digital_certificate,base.group_user,1,1,1,1
+access_user_certificate_assignment,user.certificate.assignment,model_user_certificate_assignment,base.group_user,1,1,1,1
+access_certificate_password_wizard,certificate.password.wizard,model_certificate_password_wizard,base.group_user,1,1,1,1
+access_electronic_signature,electronic.signature,model_electronic_signature,base.group_user,1,0,0,0
